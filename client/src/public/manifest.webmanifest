@@ -1,0 +1,11 @@
+{
+  "name": "NonaFile",
+  "short_name": "NonaFile",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e5322d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

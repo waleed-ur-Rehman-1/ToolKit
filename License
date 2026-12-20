@@ -1,0 +1,30 @@
+
+---
+
+## Step 5 — Initialize git and make the first commit
+
+From `C:\Users\waleed\Desktop\nano`:
+
+```bash
+# If you've never set git identity on this machine, do it once:
+git config --global user.name "Your Name"
+git config --global user.email "your@email.com"
+
+# Initialize
+git init
+git branch -M main
+
+# Stage everything (gitignore excludes node_modules, .env, dist, android)
+git add .
+
+# Sanity check — this prints every file that will be committed
+git status --short
+
+# Look for these — they MUST NOT appear:
+#   server/.env
+#   web/.env
+#   node_modules/
+#   web/dist/
+# If any appear, stop and fix .gitignore before continuing.
+
+git commit -m "Initial commit: NonaFile — full stack web tools platform"
