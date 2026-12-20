@@ -1,4 +1,4 @@
-import 'dotenv/config';                    // ⚠️ MUST be first — side-effect import loads .env before any other module reads process.env
+import 'dotenv/config';                    // ← FIX 1: load .env before any other import
 import express from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -11,7 +11,7 @@ import aiRoutes from './routes/ai.js';
 import utilRoutes from './routes/util.js';
 import pageRoutes from './routes/pages.js';
 
-/* ───────────── Startup diagnostics ───────────── */
+/* ───────── FIX 3: startup diagnostics ───────── */
 console.log('🚀 Boot:', new Date().toISOString());
 console.log('   NODE_ENV           =', process.env.NODE_ENV || 'undefined');
 console.log('   PORT               =', process.env.PORT || 'undefined (default 5000)');
@@ -22,7 +22,7 @@ console.log('   CLIENT_URL         =', process.env.CLIENT_URL || 'not set');
 
 const app = express();
 
-/* ───────────── CORS ───────────── */
+/* ───────── FIX 2: safe CORS ───────── */
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,https://localhost')
   .split(',')
   .map((s) => s.trim())
@@ -30,10 +30,10 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,https:/
 
 app.use(cors({
   origin: (origin, cb) => {
-    // No Origin header = curl, Postman, native mobile apps (Capacitor) — allow
+    // No Origin = curl / Postman / native mobile app (Capacitor) — allow
     if (!origin) return cb(null, true);
     if (allowedOrigins.includes(origin)) return cb(null, true);
-    // Dev convenience: any localhost port during development
+    // Dev convenience: any localhost port in development
     if (process.env.NODE_ENV !== 'production' && /^https?:\/\/localhost(:\d+)?$/.test(origin)) {
       return cb(null, true);
     }
@@ -45,7 +45,7 @@ app.use(cors({
 app.use(express.json({ limit: '8mb' }));
 app.use(morgan('dev'));
 
-/* ───────────── Health check (now reports DB status) ───────────── */
+/* ───────── FIX 4: health check reports DB status ───────── */
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -56,7 +56,6 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-/* ───────────── Routes ───────────── */
 app.use('/api/auth', authRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/history', historyRoutes);
@@ -64,14 +63,12 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/util', utilRoutes);
 app.use('/api/pages', pageRoutes);
 
-/* ───────────── 404 + error handler ───────────── */
 app.use((_req, res) => res.status(404).json({ message: 'Not found' }));
 app.use((err, _req, res, _next) => {
   console.error('❌ Unhandled error:', err);
   res.status(err.status || 500).json({ message: err.message || 'Server error' });
 });
 
-/* ───────────── Boot ───────────── */
 const PORT = process.env.PORT || 5000;
 
 connectDB()
